@@ -1,114 +1,174 @@
-Class Invariant: 
+## ThreeTrios Game
 
-If the cell state of a grid cell is Block, it cannot be modified at any point in the code.
+A multiplayer card game where players place cards on a grid and battle for control.
 
-Overview: 
+### Class Invariant
 
-The ThreeTriosGame is multiplayer card game where players place cards on a grid. The objective of the game is to have the most number of cards belonging to that playerColor. 
-Some prerequisites for using this code include understanding that each part of the grid has a cell state and a card value associated with it. Another prerequisite is 
-understanding that the game has to be loaded through configuration files for the grid and for the card deck. 
+If the cell state of a grid cell is **Block**, it cannot be modified at any point in the code.
 
-Quick start:
+### Overview
 
-public static void main(String[] args) throws IOException {
-TTGModel<SimpleCard> ttgModel = new SoloTTGModel("src/easyboard.config","src/largeCardBase.config");
-TTGView ttgView = new SoloTTGView(ttgModel);
-ttgModel.startGame();
-ttgModel.placeCard(0,0,0);
-ttgModel.battle();
-ttgModel.placeCard(0,1,1);
-ttgModel.battle();
-System.out.println(ttgView.toString());
+The ThreeTrios game is a multiplayer card game where players place cards on a grid.  
+The objective is to control the most cards of your `PlayerColor` on the board by the end of the game.
+
+- **Grid & cells**:  
+  Each position on the grid is represented by a `GridCells` object, which has:
+  - a **cell state** (`Filled`, `Unfilled`, or `Block`)
+  - a **card value**, which is initially `null`
+
+  Based on a grid cell’s state, a player may or may not be allowed to place a card on that cell.
+
+- **Configuration-driven setup**:  
+  The game is loaded from configuration files:
+  - a **grid configuration** (board layout)
+  - a **deck configuration** (cards and their values)
+
+### Quick Start
+
+Below is a minimal example of how to construct and run a game using the model and view:
+
+```java
+import cs3500.threetrios.model.SoloTTGModel;
+import cs3500.threetrios.model.SimpleCard;
+import cs3500.threetrios.model.TTGModel;
+import cs3500.threetrios.view.SoloTTGView;
+import cs3500.threetrios.view.TTGView;
+import java.io.IOException;
+
+public class Main {
+  public static void main(String[] args) throws IOException {
+    TTGModel<SimpleCard> ttgModel =
+        new SoloTTGModel("src/hardboard.config", "src/largeCardBase.config");
+    TTGView ttgView = new SoloTTGView(ttgModel);
+
+    ttgModel.startGame();
+    ttgModel.placeCard(0, 0, 0);
+    ttgModel.battle();
+    ttgModel.placeCard(0, 1, 1);
+    ttgModel.battle();
+
+    System.out.println(ttgView.toString());
+  }
 }
+```
 
-Key Components: 
+### Key Components
 
-Some of the key components of the game are that the grid is a 2d array of GridCells. Each gridcell consists of a cell state
-which is represented by either Filled, Unfilled, or a Block and a card value which is instantiated to null. Based on a gridcell's cardstate
-a playerColor has the opportunity to play to that gridcell. Another key component of the game is the DeckCreator and GridCreator classes.
-They are used to read the data from the configuration files and are required to start the game. 
+- **Grid & cells (`GridCells`)**:  
+  The grid is a 2D array of `GridCells`.  
+  Each cell:
+  - has a state: `Filled`, `Unfilled`, or `Block`
+  - holds an optional card (initially `null`)
 
-Key Subcomponents: 
+- **Deck & grid creation (`DeckCreator`, `GridCreator`)**:  
+  These classes read and parse the configuration files to construct:
+  - the starting deck
+  - the initial grid layout
 
-Some of the key subcomponents of the game are the GameState and the Pair classes. The GameState class allows us to keep track of the 
-state at which the game is in, which includes Start, Place, Battle, and End. The Pair class allows us to keep track of the row and column number 
-of cards that were flipped over as a result of the battle phase, such that a combo battle phase can occur.
+### Key Subcomponents
 
-Source Organization:
+- **`GameState`**:  
+  Tracks the current phase of the game, such as:
+  - `Start`
+  - `Place`
+  - `Battle`
+  - `End`
 
-The various configuration files are within the src. The various classes and interfaces that assist the model are 
-within the model package which is contained in the CS3500.threetrios package. The various class and interface that assists
-the view is within the view package which is contained in the CS3500.threetrios package.
+- **`Pair`**:  
+  Stores a row/column pair used for tracking the coordinates of cards that are flipped during
+  the battle phase. This supports combo battles by remembering which cells were affected.
 
-Changes Part 2:
+### Source Organization
 
-For this assignment we added several new classes and interfaces. We did our best to 
-follow the View features pattern, separating our View with its frame into a separate class
-and each feature, the panels and their buttons on the Frame, 
-into their own classes. Additionally, we put our features listener component
-into its own interface and had it implemented by each feature in the view.
-Our view only takes the non-mutable methods from the model to set up the game. 
+- **Configuration files**:  
+  Located under `src/` (for example, `hardboard.config`, `largeCardBase.config`).
 
-We changed our description of the GridCells class to make it more descriptive on
-how our coordinate system works exactly. Some things we fell short on is sticking with
-the use of concrete classes. We didn't change our implementation for the Player enum
-by using an interface and relied mostly on classes to do our work. We will attempt to
-make use of proper abstraction in the future and hopefully have a properly abstracted and
-designed MVC at the end.
+- **Model (`cs3500.threetrios.model`)**:  
+  Contains all core interfaces and classes for the game logic, including:
+  - grid and cells
+  - cards and decks
+  - game state and strategies
 
-Interface:
-    - Firstly, we added our FeatureListener interface which contains the logic 
-    - for what should happen if a button is clicked in both the hand of our playerColor
-    - and grid.
+- **View (`cs3500.threetrios.view`)**:  
+  Contains classes and interfaces to render the game and interact with the user.
 
-Classes:
+### UI & View Components
 
-    - GridPanel Class: A representation of the grid and a subclass of JPanel
-    - of the game that uses the actual grid 
-    - from the model to display the current state of the game. It accounts for the holes, filled
-    - and unfulled cells.
-    - HandPanel Class: A representation of the hands of both the players of the game
-    - that uses both players hands to show the current state of the game
-    - ThreeTriosGUI class: A subclass of the JFrame class that represents the window of the game.
+- **`GridPanel`**  
+  - A `JPanel` subclass representing the grid.  
+  - Uses the actual model grid to display:
+    - holes
+    - filled cells
+    - unfilled cells
 
-Configurations: 
+- **`HandPanel`**  
+  - Represents both players’ hands.  
+  - Shows the current cards available to each player.
 
-    - To run the game, to use a machine, type in strategy1 or strategy2 in the configs and human
-      to initialize a human player. If no args are provided, the game defaults to a human vs human
-      game. 
+- **`ThreeTriosGUI`**  
+  - A `JFrame` subclass that represents the window of the game.  
+  - Hosts panels and connects them to the controller.
 
-Changes Part 3:
-In the final section of fully meshing together our Model, View and Controller we performed
-a significant amount of refactoring. 
+### Controller & Features
 
-Firstly, we created our features interface to be implemented
-by the controller, and then used that to interact with all the clickButton methods in the 
-handPanel and gridPanel classes, where it would then inform the model of the changes and the model
-would update the view. This follows the Observer patter and allows for strong decoupling between
-all components of our MVC architecture.
+- **Features interface**  
+  - Defines the actions that can be triggered from the view (e.g., button clicks in the hand
+    and grid).  
+  - Implemented by the controller and used by both `HandPanel` and `GridPanel` to notify the
+    model of user interactions.
 
-Next, we created a modelFeatures interface to define methods in the model that should interact
-with both controller and the view. This included our addListeners method, which subscribed
-the controller as a listener to our model, and other ones like displayTurn() which outputted
-when it was a user's turn.
+- **ModelFeatures interface**  
+  - Defines methods in the model that interact with both the controller and the view.  
+  - Includes methods such as:
+    - `addListeners(...)` to subscribe the controller as a listener
+    - `displayTurn()` to announce whose turn it is
 
-In our controller we made it possible for both the machinePlayer and human player to function,
-with our machinePlay() function interacting with the model and performing the necessary strategy. It would
-check what the passed-in Player interface's type, either machine or human, and output
-the right coordinates to call in the place function, which simply placed the card.
+### Player Abstractions & Strategies
 
-We added a Player interface, which was implemented by both the MachinePlayer class and
-HumanPlayer class in order to specify to the controller what type of player was playing.
+- **`Player` interface**  
+  - Implemented by:
+    - `HumanPlayer`
+    - `MachinePlayer`
+  - Allows the controller to distinguish between human and machine players and request moves or
+    coordinates accordingly.
 
-Lastly, we further expanded on our GUI to make it function accordingly with the model. It now
-flips all cards in the right fashion and can perform all different types of games, including 
-human vs human, machine vs human, and machine vs machine. 
+- **Controller logic**  
+  - The controller supports:
+    - human vs. human
+    - human vs. machine
+    - machine vs. machine  
+  - The `machinePlay()` method interacts with the model and applies the appropriate strategy
+    based on the `Player` type, choosing the coordinates to pass into `placeCard(...)`.
 
-We allowed this to happen in our command line, with our ThreeTrios class acting
-as the method for running the game and based on the passed command line, creating
-either a human or machine player, and the strategy associated with it.
+### Configurations & Running the Game
 
+- **Player types & strategies**  
+  - In your configuration, specify:
+    - `human` to initialize a human player
+    - `strategy1` or `strategy2` (or other supported names) to initialize a machine player
 
+  If no command-line arguments are provided, the game defaults to a **human vs. human** game.
 
+- **Entry point (`ThreeTrios` class)**  
+  - Reads the command-line arguments.  
+  - Creates the appropriate player types (human or machine) and the strategies associated with
+    them.  
+  - Initializes the model, view, and controller.
 
+### Design & Refactoring Notes
+
+- **View–Features pattern**  
+  - The view’s frame and its panels are separated into distinct classes.  
+  - Each feature (panel, button group, etc.) is responsible only for UI concerns and delegates
+    logic to the controller via the `Features` interface.
+
+- **Observer pattern**  
+  - The model uses `ModelFeatures` to notify subscribed listeners (e.g., the controller) of
+    changes.  
+  - This yields strong decoupling between model, view, and controller.
+
+- **Future improvements**  
+  - Move further away from concrete classes when possible and increase the use of interfaces and
+    abstractions.  
+  - Continue refining the MVC design to keep responsibilities well separated and testable.
 
