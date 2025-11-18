@@ -1,0 +1,9 @@
+For a 3 x 3 configuration board, with the Corner Strategy, a red playerColor will look at all four corners
+of the board(
+Checking Cell Coordinate: 0, 0 Empty,
+Checking Cell Coordinate: 0, 2 Empty,
+Checking Cell Coordinate: 2, 0 Empty,
+Checking Cell Coordinate: 2, 2 Empty)
+
+Since the first corner is empty, it will play to that corner.
+

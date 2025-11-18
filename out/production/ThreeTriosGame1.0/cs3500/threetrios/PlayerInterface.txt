@@ -1,0 +1,5 @@
+The Player Interface should have a method or a group of methods that should allow for a human or AI
+to select the cards that they want to play from their hand, where they want to play that card to on the board.
+Additionally, there should be a method to see whose turn it is next. There should be a way for each of the human
+or AI playerColor to analyze the game state before performing a move to the grid. Also, there should be a method that should
+allow for the game to be played.
